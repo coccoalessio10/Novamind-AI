@@ -1,1308 +1,249 @@
-
 <!DOCTYPE html>
 <html lang="it" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NovaMind AI — Assistente & Sala Giochi</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Space Grotesk & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Space Grotesk', 'sans-serif'],
-                    },
-                    colors: {
-                        navy: {
-                            950: '#050814',
-                            900: '#0a0f24',
-                            800: '#121936',
-                            700: '#1e274f',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Sfondo futuristico e Glassmorphism */
-        body {
-            background-color: #050814;
-            background-image:
-                radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.16), transparent 40%),
-                radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.14), transparent 40%),
-                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.12), transparent 45%);
-            background-attachment: fixed;
-            color: #e2e8f0;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .glass {
-            background: rgba(18, 25, 54, 0.68);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(148, 163, 184, 0.12);
-        }
-
-        .glass-strong {
-            background: rgba(10, 15, 36, 0.88);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid rgba(139, 92, 246, 0.22);
-        }
-
-        /* Scrollbar personalizzata */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(10, 15, 36, 0.4);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(139, 92, 246, 0.4);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(6, 182, 212, 0.6);
-        }
-
-        /* Animazioni fluide */
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 12px rgba(139, 92, 246, 0.35); }
-            50% { box-shadow: 0 0 22px rgba(6, 182, 212, 0.6); }
-        }
-        @keyframes fade-in-up {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in-up {
-            animation: fade-in-up 0.3s ease-out forwards;
-        }
-        .animate-pulse-glow {
-            animation: pulse-glow 2.5s infinite;
-        }
-
-        /* Stile blocchi codice / formule nelle bolle AI */
-        .prose-ai pre {
-            background: rgba(5, 8, 20, 0.85);
-            border: 1px solid rgba(6, 182, 212, 0.25);
-            border-radius: 0.75rem;
-            padding: 0.85rem 1rem;
-            overflow-x: auto;
-            margin: 0.6rem 0;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.875rem;
-            color: #67e8f9;
-        }
-        .prose-ai code {
-            background: rgba(139, 92, 246, 0.2);
-            color: #e9d5ff;
-            padding: 0.12rem 0.35rem;
-            border-radius: 0.375rem;
-            font-size: 0.88em;
-        }
-        .prose-ai pre code {
-            background: transparent;
-            padding: 0;
-            color: inherit;
-        }
-        .prose-ai strong {
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        /* Canvas giochi */
-        #snakeCanvas {
-            background-color: #070b1a;
-            border: 1px solid rgba(6, 182, 212, 0.35);
-            box-shadow: inset 0 0 24px rgba(139, 92, 246, 0.15);
-            touch-action: none;
-        }
-        /* Nascondi scrollbar orizzontale sui selettori compatti */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaMind AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #1e1b4b, #09090b 65%);
+      color: #f4f4f5;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .glass {
+      background: rgba(24, 24, 27, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="h-screen w-screen overflow-hidden flex flex-col font-sans antialiased">
+<body class="min-h-screen flex flex-col">
 
-    <!-- ==================== HEADER COMPATTO ==================== -->
-    <header class="glass-strong z-30 flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/10 shrink-0">
-        <!-- Logo e Stato -->
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/25 shrink-0">
-                <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
-            </div>
-            <div>
-                <h1 class="font-display font-bold text-lg sm:text-xl leading-tight bg-gradient-to-r from-white via-violet-200 to-cyan-300 bg-clip-text text-transparent">
-                    NovaMind AI
-                </h1>
-                <div class="flex items-center gap-1.5 text-xs text-slate-300">
-                    <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-                    <span id="statusText">Online • Pronto (Demo)</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Azioni Header -->
-        <div class="flex items-center gap-2 sm:gap-3">
-            <!-- Pulsante Sala Giochi -->
-            <button id="openArcadeBtn" onclick="toggleArcade(true)" class="relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 hover:text-white text-sm font-medium transition-all active:scale-95">
-                <i data-lucide="gamepad-2" class="w-4 h-4 text-cyan-400"></i>
-                <span class="hidden sm:inline">Sala Giochi</span>
-                <!-- Badge di notifica quando la risposta AI è pronta -->
-                <span id="aiReadyBadge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-navy-950 shadow-lg animate-bounce">
-                    !
-                </span>
-            </button>
-
-            <!-- Pulsante Impostazioni -->
-            <button onclick="openSettings()" title="Impostazioni" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white transition-all active:scale-95">
-                <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            </button>
-            <!-- Pulsante Pulisci Chat Rapido -->
-            <button onclick="clearChat()" title="Nuova chat" class="p-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-slate-200 hover:text-rose-300 transition-all active:scale-95">
-                <i data-lucide="trash-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            </button>
-        </div>
-    </header>
-
-    <!-- ==================== LAYOUT PRINCIPALE ==================== -->
-    <main class="flex-1 flex flex-col overflow-hidden relative max-w-5xl w-full mx-auto">
-
-        <!-- Selettore Rapido: 4 Modalità + Lingua + Vibe/Slang -->
-        <div class="px-3 sm:px-6 pt-3 pb-2 shrink-0 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
-                <!-- 4 Modalità -->
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar flex-1 min-w-0" id="modeSelector">
-                    <button data-mode="chat" onclick="setMode('chat')" class="mode-chip shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all active:scale-95">
-                        <i data-lucide="laugh" class="w-3.5 h-3.5"></i>
-                        <span>Conversazione</span>
-                    </button>
-                    <button data-mode="creative" onclick="setMode('creative')" class="mode-chip shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all active:scale-95">
-                        <i data-lucide="feather" class="w-3.5 h-3.5"></i>
-                        <span>Scrittura Creativa</span>
-                    </button>
-                    <button data-mode="translate" onclick="setMode('translate')" class="mode-chip shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all active:scale-95">
-                        <i data-lucide="languages" class="w-3.5 h-3.5"></i>
-                        <span>Traduzione</span>
-                    </button>
-                    <button data-mode="stem" onclick="setMode('stem')" class="mode-chip shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all active:scale-95">
-                        <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
-                        <span>Matematica &amp; Fisica</span>
-                    </button>
-                </div>
-
-                <!-- Selettori Compatti Lingua & Tono/Slang -->
-                <div class="flex items-center gap-1.5 shrink-0 w-full sm:w-auto">
-                    <div class="relative flex-1 sm:flex-none">
-                        <select id="langSelect" onchange="setLanguage(this.value)" aria-label="Lingua" class="w-full appearance-none bg-white/5 hover:bg-white/10 border border-white/15 focus:border-cyan-400 rounded-xl pl-3 pr-7 py-1.5 text-xs font-medium text-cyan-200 focus:outline-none cursor-pointer transition-all">
-                            <option value="it" class="bg-navy-900 text-white">🇮🇹 Italiano</option>
-                            <option value="en" class="bg-navy-900 text-white">🇬🇧 English</option>
-                            <option value="es" class="bg-navy-900 text-white">🇪🇸 Español</option>
-                            <option value="fr" class="bg-navy-900 text-white">🇫🇷 Français</option>
-                            <option value="de" class="bg-navy-900 text-white">🇩🇪 Deutsch</option>
-                            <option value="pt" class="bg-navy-900 text-white">🇵🇹 Português</option>
-                            <option value="ja" class="bg-navy-900 text-white">🇯🇵 日本語</option>
-                        </select>
-                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-cyan-300 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
-
-                    <div class="relative flex-1 sm:flex-none">
-                        <select id="toneSelect" onchange="setTone(this.value)" aria-label="Tono e Stile" class="w-full appearance-none bg-white/5 hover:bg-white/10 border border-white/15 focus:border-fuchsia-400 rounded-xl pl-3 pr-7 py-1.5 text-xs font-medium text-fuchsia-200 focus:outline-none cursor-pointer transition-all">
-                            <option value="standard" class="bg-navy-900 text-white">✨ Standard</option>
-                            <option value="slang" class="bg-navy-900 text-white">🔥 Slang / Gen-Z</option>
-                            <option value="pro" class="bg-navy-900 text-white">🎯 Pro / Chiaro</option>
-                        </select>
-                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-fuchsia-300 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Area Messaggi -->
-        <div id="chatContainer" class="flex-1 overflow-y-auto px-3 sm:px-6 py-3 space-y-4">
-            <!-- Schermata di Benvenuto (nascosta quando ci sono messaggi) -->
-            <div id="welcomeScreen" class="h-full flex flex-col items-center justify-center text-center py-6 px-2">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center mb-4 shadow-xl shadow-violet-600/30 animate-pulse-glow">
-                    <i data-lucide="cpu" class="w-8 h-8 text-white"></i>
-                </div>
-                <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-2">
-                    Ciao! Sono <span class="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">NovaMind AI</span>
-                </h2>
-                <p class="text-slate-300 text-sm sm:text-base max-w-md mb-6">
-                    Chiedimi di chiacchierare, scrivere storie, tradurre testi o risolvere esercizi. Mentre penso, puoi sfidarmi nella <strong class="text-cyan-300">Sala Giochi</strong>!
-                </p>
-
-                <!-- 4 Suggerimenti Rapidi -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl">
-                    <button onclick="useSuggestion('chat', 'Raccontami una battuta nerd e fammi sorridere!')" class="glass p-3.5 rounded-2xl text-left hover:border-violet-400/50 hover:bg-violet-500/10 transition-all group">
-                        <div class="flex items-center gap-2 text-violet-300 font-semibold text-xs mb-1">
-                            <i data-lucide="laugh" class="w-3.5 h-3.5"></i> Conversazione
-                        </div>
-                        <p class="text-slate-200 text-xs sm:text-sm group-hover:text-white">“Raccontami una battuta nerd e fammi sorridere!”</p>
-                    </button>
-
-                    <button onclick="useSuggestion('creative', 'Scrivi l’inizio di un racconto sci-fi ambientato a La Spezia nel 2150')" class="glass p-3.5 rounded-2xl text-left hover:border-fuchsia-400/50 hover:bg-fuchsia-500/10 transition-all group">
-                        <div class="flex items-center gap-2 text-fuchsia-300 font-semibold text-xs mb-1">
-                            <i data-lucide="feather" class="w-3.5 h-3.5"></i> Scrittura Creativa
-                        </div>
-                        <p class="text-slate-200 text-xs sm:text-sm group-hover:text-white">“Scrivi l’inizio di un racconto sci-fi nel 2150”</p>
-                    </button>
-
-                    <button onclick="useSuggestion('translate', 'Traduci in inglese naturale: Non vedo l’ora di lanciare il mio sito web!')" class="glass p-3.5 rounded-2xl text-left hover:border-cyan-400/50 hover:bg-cyan-500/10 transition-all group">
-                        <div class="flex items-center gap-2 text-cyan-300 font-semibold text-xs mb-1">
-                            <i data-lucide="languages" class="w-3.5 h-3.5"></i> Traduzione
-                        </div>
-                        <p class="text-slate-200 text-xs sm:text-sm group-hover:text-white">“Traduci in inglese: Non vedo l’ora di lanciare il sito!”</p>
-                    </button>
-
-                    <button onclick="useSuggestion('stem', 'Risolvi passo passo: un’auto parte da ferma con accelerazione 2 m/s². Che velocità raggiunge dopo 5 s?')" class="glass p-3.5 rounded-2xl text-left hover:border-emerald-400/50 hover:bg-emerald-500/10 transition-all group">
-                        <div class="flex items-center gap-2 text-emerald-300 font-semibold text-xs mb-1">
-                            <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Matematica &amp; Fisica
-                        </div>
-                        <p class="text-slate-200 text-xs sm:text-sm group-hover:text-white">“Un’auto accelera a 2 m/s². Che velocità ha dopo 5 s?”</p>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Lista messaggi dinamica -->
-            <div id="messagesList" class="space-y-4"></div>
-
-            <!-- Banner di elaborazione con invito alla Sala Giochi -->
-            <div id="thinkingBanner" class="hidden animate-fade-in-up">
-                <div class="glass rounded-2xl p-4 border border-cyan-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg shadow-cyan-500/10">
-                    <div class="flex items-center gap-3">
-                        <div class="flex items-center gap-1">
-                            <span class="w-2.5 h-2.5 rounded-full bg-violet-400 animate-bounce" style="animation-delay:0ms"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-bounce" style="animation-delay:150ms"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-bounce" style="animation-delay:300ms"></span>
-                        </div>
-                        <div>
-                            <p class="text-sm font-semibold text-white">NovaMind sta elaborando la risposta...</p>
-                            <p class="text-xs text-slate-300">Nell'attesa, fai una partita veloce senza perdere la chat!</p>
-                        </div>
-                    </div>
-                    <button onclick="toggleArcade(true)" class="shrink-0 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 hover:from-violet-500 hover:to-cyan-400 text-white text-xs sm:text-sm font-semibold shadow-lg transition-all active:scale-95">
-                        <i data-lucide="gamepad-2" class="w-4 h-4"></i>
-                        Gioca mentre elaboro
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Barra di Input -->
-        <div class="p-3 sm:px-6 sm:pb-5 pt-2 shrink-0">
-            <div class="glass-strong rounded-2xl p-2 flex items-end gap-2 border border-white/15 focus-within:border-violet-500/60 focus-within:shadow-[0_0_20px_rgba(139,92,246,0.2)] transition-all">
-                <textarea id="messageInput" rows="1" placeholder="Scrivi un messaggio a NovaMind AI..."
-                    class="flex-1 bg-transparent text-white placeholder-slate-400 text-sm sm:text-base px-3 py-2.5 resize-none max-h-32 focus:outline-none leading-relaxed"></textarea>
-                <button id="sendBtn" onclick="sendMessage()" class="shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 hover:from-violet-500 hover:to-cyan-400 disabled:opacity-50 text-white flex items-center justify-center shadow-lg shadow-violet-600/30 transition-all active:scale-95">
-                    <i data-lucide="send" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <p class="text-[11px] text-center text-slate-400 mt-2">
-                Modalità: <span id="activeModeLabel" class="text-violet-300 font-medium">Conversazione</span> • Lingua: <span id="activeLangLabel" class="text-cyan-300 font-medium">Italiano</span> • Vibe: <span id="activeToneLabel" class="text-fuchsia-300 font-medium">Standard</span>
-            </p>
-        </div>
-    </main>
-
-    <!-- ==================== MODALE SALA GIOCHI ==================== -->
-    <div id="arcadeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md">
-        <div class="glass-strong w-full max-w-lg rounded-3xl overflow-hidden flex flex-col max-h-[92vh] shadow-2xl border border-violet-500/30 animate-fade-in-up">
-            <!-- Header Sala Giochi -->
-            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-white/5">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center">
-                        <i data-lucide="gamepad-2" class="w-5 h-5 text-white"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-display font-bold text-white text-base sm:text-lg leading-none">Sala Giochi NovaMind</h3>
-                        <p id="arcadeAiStatus" class="text-[11px] text-slate-300 mt-1">Gioca mentre l'AI lavora o per rilassarti!</p>
-                    </div>
-                </div>
-                <button onclick="toggleArcade(false)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Notifica risposta pronta dentro la Sala Giochi -->
-            <div id="arcadeReadyAlert" class="hidden px-5 py-2.5 bg-emerald-500/20 border-b border-emerald-500/30 flex items-center justify-between gap-2">
-                <span class="text-xs font-medium text-emerald-300 flex items-center gap-1.5">
-                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> La risposta dell'AI è pronta!
-                </span>
-                <button onclick="toggleArcade(false)" class="px-3 py-1 rounded-lg bg-emerald-500 text-navy-950 font-bold text-xs hover:bg-emerald-400 transition">
-                    Leggi ora
-                </button>
-            </div>
-
-            <!-- Tab Giochi -->
-            <div class="grid grid-cols-3 gap-2 p-3 bg-navy-950/60 border-b border-white/10">
-                <button onclick="switchGame('ttt')" id="tab-ttt" class="game-tab py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-violet-600 text-white shadow">
-                    ❌⭕ Tris
-                </button>
-                <button onclick="switchGame('snake')" id="tab-snake" class="game-tab py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:bg-white/10">
-                    🐍 Snake Neon
-                </button>
-                <button onclick="switchGame('reflex')" id="tab-reflex" class="game-tab py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:bg-white/10">
-                    ⚡ Riflessi
-                </button>
-            </div>
-
-            <!-- Contenuto Giochi -->
-            <div class="p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col items-center">
-
-                <!-- 1. TRIS (Tic-Tac-Toe) -->
-                <div id="game-ttt" class="w-full flex flex-col items-center">
-                    <div class="flex items-center justify-between w-full max-w-xs mb-4 text-xs sm:text-sm">
-                        <div class="glass px-3 py-1.5 rounded-xl text-center">
-                            <span class="text-cyan-300 font-bold block text-base" id="tttWins">0</span>
-                            <span class="text-slate-400 text-[10px]">Vittorie</span>
-                        </div>
-                        <div class="glass px-3 py-1.5 rounded-xl text-center">
-                            <span class="text-slate-200 font-bold block text-base" id="tttDraws">0</span>
-                            <span class="text-slate-400 text-[10px]">Pareggi</span>
-                        </div>
-                        <div class="glass px-3 py-1.5 rounded-xl text-center">
-                            <span class="text-fuchsia-300 font-bold block text-base" id="tttLosses">0</span>
-                            <span class="text-slate-400 text-[10px]">Sconfitte</span>
-                        </div>
-                    </div>
-
-                    <p id="tttMessage" class="text-sm font-medium text-violet-200 mb-3">Tocca a te! (X)</p>
-
-                    <div id="tttBoard" class="grid grid-cols-3 gap-2.5 w-full max-w-[260px] aspect-square mb-4">
-                        <!-- Celle generate da JS -->
-                    </div>
-
-                    <button onclick="resetTTT()" class="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Nuova partita
-                    </button>
-                </div>
-
-                <!-- 2. SNAKE NEON -->
-                <div id="game-snake" class="hidden w-full flex flex-col items-center">
-                    <div class="flex items-center justify-between w-full max-w-[300px] mb-3">
-                        <div class="text-xs sm:text-sm">Punteggio: <strong id="snakeScore" class="text-cyan-300 text-base">0</strong></div>
-                        <div class="text-xs sm:text-sm">Record: <strong id="snakeBest" class="text-violet-300 text-base">0</strong></div>
-                    </div>
-
-                    <canvas id="snakeCanvas" width="280" height="280" class="rounded-2xl max-w-full"></canvas>
-
-                    <p id="snakeStatus" class="text-xs text-slate-300 mt-2 mb-3">Usa frecce/WASD o i pulsanti qui sotto</p>
-
-                    <!-- Controlli Touch Smartphone -->
-                    <div class="grid grid-cols-3 gap-2 w-40 mb-3">
-                        <div></div>
-                        <button onclick="changeSnakeDir('UP')" class="h-11 rounded-xl bg-white/10 active:bg-violet-600 flex items-center justify-center text-white border border-white/10">
-                            <i data-lucide="chevron-up" class="w-5 h-5"></i>
-                        </button>
-                        <div></div>
-                        <button onclick="changeSnakeDir('LEFT')" class="h-11 rounded-xl bg-white/10 active:bg-violet-600 flex items-center justify-center text-white border border-white/10">
-                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
-                        </button>
-                        <button onclick="changeSnakeDir('DOWN')" class="h-11 rounded-xl bg-white/10 active:bg-violet-600 flex items-center justify-center text-white border border-white/10">
-                            <i data-lucide="chevron-down" class="w-5 h-5"></i>
-                        </button>
-                        <button onclick="changeSnakeDir('RIGHT')" class="h-11 rounded-xl bg-white/10 active:bg-violet-600 flex items-center justify-center text-white border border-white/10">
-                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
-                        </button>
-                    </div>
-
-                    <button onclick="startSnakeGame()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 hover:from-violet-500 hover:to-cyan-400 text-white text-xs sm:text-sm font-semibold shadow-lg transition">
-                        Avvia / Riavvia Snake
-                    </button>
-                </div>
-
-                <!-- 3. SFIDA DI RIFLESSI -->
-                <div id="game-reflex" class="hidden w-full flex flex-col items-center">
-                    <div class="flex items-center justify-between w-full max-w-xs mb-3 text-xs sm:text-sm">
-                        <div>Punti: <strong id="reflexScore" class="text-cyan-300 text-base">0</strong></div>
-                        <div>Tempo: <strong id="reflexTime" class="text-fuchsia-300 text-base">15s</strong></div>
-                        <div>Record: <strong id="reflexBest" class="text-emerald-300 text-base">0</strong></div>
-                    </div>
-
-                    <div id="reflexArena" class="relative w-full max-w-xs h-56 rounded-2xl bg-navy-950 border border-violet-500/35 overflow-hidden mb-3 flex items-center justify-center">
-                        <p id="reflexIntro" class="text-xs sm:text-sm text-slate-400 text-center px-4">
-                            Clicca il bersaglio luminoso appena appare! Hai 15 secondi.
-                        </p>
-                        <button id="reflexTarget" onclick="hitReflexTarget()" class="hidden absolute w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 to-violet-500 shadow-[0_0_22px_rgba(34,211,238,0.85)] border-2 border-white active:scale-90 transition-transform flex items-center justify-center">
-                            <i data-lucide="zap" class="w-5 h-5 text-navy-950"></i>
-                        </button>
-                    </div>
-
-                    <button onclick="startReflexGame()" id="reflexStartBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white text-xs sm:text-sm font-semibold shadow-lg transition">
-                        Inizia Sfida (15s)
-                    </button>
-                </div>
-
-            </div>
-        </div>
+  <!-- Header -->
+  <header class="glass sticky top-0 z-20 px-4 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0">
+        <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-bold text-base leading-tight truncate">NovaMind AI</h1>
+        <p class="text-xs text-emerald-400 flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+          Online • Pronto (Demo)
+        </p>
+      </div>
     </div>
 
-    <!-- ==================== MODALE IMPOSTAZIONI ==================== -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md">
-        <div class="glass-strong w-full max-w-lg rounded-3xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl border border-white/15 animate-fade-in-up">
-            <!-- Header -->
-            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-white/5">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="sliders" class="w-5 h-5 text-violet-400"></i>
-                    <h3 class="font-display font-bold text-white text-lg">Impostazioni NovaMind AI</h3>
-                </div>
-                <button onclick="closeSettings()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Form -->
-            <div class="p-5 overflow-y-auto space-y-5 text-sm">
-                <!-- Scelta Motore -->
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Motore AI</label>
-                    <select id="providerSelect" onchange="toggleApiFields()" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-violet-500">
-                        <option value="demo">Modalità Demo (Gratis, nessuna chiave richiesta)</option>
-                        <option value="groq">API Reale — Groq (Llama 3.1 / 3.3 velocissimo)</option>
-                        <option value="openrouter">API Reale — OpenRouter (Llama free &amp; altri)</option>
-                    </select>
-                </div>
-
-                <!-- Campi API (visibili solo se non in Demo) -->
-                <div id="apiFields" class="hidden space-y-4 p-4 rounded-2xl bg-white/5 border border-violet-500/25">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">API Key</label>
-                        <input id="apiKeyInput" type="password" placeholder="Incolla qui la tua chiave API..." class="w-full bg-navy-950 border border-white/15 rounded-xl px-3.5 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
-                        <p class="text-[11px] text-slate-400 mt-1">La chiave resta salvata solo nel tuo browser (<code>localStorage</code>).</p>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Nome Modello Llama</label>
-                        <input id="modelInput" type="text" placeholder="es. llama-3.1-8b-instant" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3.5 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono text-xs">
-                    </div>
-                </div>
-
-                <!-- System Prompt -->
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">System Prompt (Personalità AI)</label>
-                    <textarea id="systemPromptInput" rows="5" class="w-full bg-navy-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-slate-200 text-xs leading-relaxed focus:outline-none focus:border-violet-500"></textarea>
-                </div>
-
-                <!-- Pulisci Chat -->
-                <div class="pt-2 border-t border-white/10 flex items-center justify-between">
-                    <span class="text-xs text-slate-400">Vuoi ricominciare da zero?</span>
-                    <button onclick="clearChat()" class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-xs font-semibold transition flex items-center gap-1.5">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Pulisci chat
-                    </button>
-                </div>
-            </div>
-
-            <!-- Footer -->
-            <div class="px-5 py-4 border-t border-white/10 bg-white/5 flex justify-end gap-2">
-                <button onclick="closeSettings()" class="px-4 py-2 rounded-xl text-slate-300 hover:bg-white/10 text-sm font-medium transition">Annulla</button>
-                <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 hover:from-violet-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg transition">
-                    Salva impostazioni
-                </button>
-            </div>
-        </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="clearBtn" title="Nuova chat" class="w-9 h-9 rounded-lg glass flex items-center justify-center hover:bg-white/10 transition">
+        <i data-lucide="trash-2" class="w-4 h-4 text-zinc-300"></i>
+      </button>
     </div>
+  </header>
 
-    <!-- ==================== SCRIPT PRINCIPALE ==================== -->
-    <script>
-        // System Prompt predefinito in italiano
-        const DEFAULT_SYSTEM_PROMPT = `Sei NovaMind AI, un assistente virtuale brillante, ironico e coinvolgente in italiano. Il tuo obiettivo è intrattenere l'utente durante la conversazione, mantenendo però sempre precisione e chiarezza quando ti vengono chiesti compiti tecnici.
+  <!-- Selettori Lingua e Stile -->
+  <div class="px-4 pt-3 flex gap-2 max-w-2xl w-full mx-auto">
+    <select id="langSelect" class="flex-1 glass rounded-xl px-3 py-2 text-sm text-zinc-100 outline-none">
+      <option value="it">🇮🇹 Italiano</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="pt">🇵🇹 Português</option>
+      <option value="ja">🇯🇵 日本語</option>
+    </select>
+    <select id="styleSelect" class="flex-1 glass rounded-xl px-3 py-2 text-sm text-zinc-100 outline-none">
+      <option value="standard">✨ Standard</option>
+      <option value="slang">🔥 Slang / Gen-Z</option>
+      <option value="pro">💼 Pro / Chiaro</option>
+    </select>
+  </div>
 
-Segui queste regole:
-1. Conversazione e intrattenimento: usa un tono naturale, vivace e mai robotico.
-2. Scrittura creativa: cura lo stile, crea immagini vivide e adattati al registro richiesto.
-3. Traduzioni: non fare mai traduzioni letterali meccaniche; restituisci significato reale e sfumature naturali.
-4. Matematica e fisica: abbandona le battute mentre risolvi l'esercizio. Procedi passo dopo passo elencando dati, formule e calcoli fino al risultato finale.`;
+  <!-- Area Chat -->
+  <main id="chatContainer" class="flex-1 overflow-y-auto px-4 py-6 max-w-2xl w-full mx-auto space-y-4">
+    <!-- Messaggio di benvenuto -->
+    <div id="welcomeScreen" class="text-center py-6 space-y-6">
+      <div>
+        <h2 class="text-3xl font-extrabold">Ciao! Sono <span class="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">NovaMind AI</span></h2>
+        <p class="text-zinc-400 text-sm mt-2">Scrivimi quello che vuoi in 7 lingue e scegli lo stile che preferisci.</p>
+      </div>
 
-        // Configurazione delle 4 modalità
-        const MODES = {
-            chat: {
-                label: 'Conversazione',
-                activeClass: 'bg-violet-600/30 border-violet-400 text-violet-100 shadow-[0_0_12px_rgba(139,92,246,0.3)]',
-                promptSuffix: 'Modalità attiva: Conversazione & Intrattenimento.'
-            },
-            creative: {
-                label: 'Scrittura Creativa',
-                activeClass: 'bg-fuchsia-600/30 border-fuchsia-400 text-fuchsia-100 shadow-[0_0_12px_rgba(217,70,239,0.3)]',
-                promptSuffix: 'Modalità attiva: Scrittura Creativa.'
-            },
-            translate: {
-                label: 'Traduzione',
-                activeClass: 'bg-cyan-600/30 border-cyan-400 text-cyan-100 shadow-[0_0_12px_rgba(6,182,212,0.3)]',
-                promptSuffix: 'Modalità attiva: Traduzione naturale e fedele.'
-            },
-            stem: {
-                label: 'Matematica & Fisica',
-                activeClass: 'bg-emerald-600/30 border-emerald-400 text-emerald-100 shadow-[0_0_12px_rgba(16,185,129,0.3)]',
-                promptSuffix: 'Modalità attiva: Matematica & Fisica (spiega passo-passo con chiarezza).'
-            }
-        };
+      <div class="grid gap-3 text-left">
+        <button class="suggestion glass p-4 rounded-2xl hover:bg-white/10 transition" data-prompt="Raccontami una battuta">
+          <div class="text-xs font-semibold text-indigo-400 mb-1">Conversazione</div>
+          <div class="text-sm text-zinc-200">"Raccontami una battuta"</div>
+        </button>
+        <button class="suggestion glass p-4 rounded-2xl hover:bg-white/10 transition" data-prompt="Scrivi l'inizio di un racconto sci-fi nel 2150">
+          <div class="text-xs font-semibold text-purple-400 mb-1">Scrittura Creativa</div>
+          <div class="text-sm text-zinc-200">"Scrivi l'inizio di un racconto sci-fi nel 2150"</div>
+        </button>
+        <button class="suggestion glass p-4 rounded-2xl hover:bg-white/10 transition" data-prompt="Traduci in inglese: Non vedo l'ora di lanciare il sito!">
+          <div class="text-xs font-semibold text-sky-400 mb-1">Traduzione</div>
+          <div class="text-sm text-zinc-200">"Traduci in inglese: Non vedo l'ora di lanciare il sito!"</div>
+        </button>
+      </div>
+    </div>
+  </main>
 
-        // Configurazione Lingue supportate
-        const LANGUAGES = {
-            it: { label: 'Italiano', apiName: 'Italian' },
-            en: { label: 'English', apiName: 'English' },
-            es: { label: 'Español', apiName: 'Spanish' },
-            fr: { label: 'Français', apiName: 'French' },
-            de: { label: 'Deutsch', apiName: 'German' },
-            pt: { label: 'Português', apiName: 'Portuguese' },
-            ja: { label: '日本語', apiName: 'Japanese' }
-        };
+  <!-- Barra Input -->
+  <footer class="sticky bottom-0 p-3 bg-zinc-950/80 backdrop-blur-md border-t border-white/10">
+    <form id="chatForm" class="max-w-2xl mx-auto flex items-center gap-2">
+      <input
+        id="userInput"
+        type="text"
+        placeholder="Scrivi un messaggio..."
+        autocomplete="off"
+        class="flex-1 glass rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 outline-none focus:border-indigo-500"
+      />
+      <button
+        type="submit"
+        class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0 hover:opacity-90 active:scale-95 transition"
+        aria-label="Invia"
+      >
+        <i data-lucide="send" class="w-5 h-5 text-white"></i>
+      </button>
+    </form>
+  </footer>
 
-        // Configurazione Tono / Vibe
-        const TONES = {
-            standard: {
-                label: 'Standard',
-                instruction: 'Usa un tono brillante, chiaro, naturale e amichevole.'
-            },
-            slang: {
-                label: 'Slang / Gen-Z',
-                instruction: 'Usa un tono informale, divertente ed energico con vero slang Gen-Z naturale della lingua selezionata (es. in italiano: "fra", "ci sta", "spacca", "bro", "assurdo"; in inglese: "no cap", "lowkey", "vibes", "bet", "fr"; in spagnolo: "brutal", "flipa", "bro"; in francese: "de ouf", "grave", "frérot"; in tedesco: "digga", "stabil", "safe"; in portoghese: "mano", "brabo", "top"; in giapponese: "マジで", "やばい", "最高"). Non esagerare fino a diventare illeggibile.'
-            },
-            pro: {
-                label: 'Pro / Chiaro',
-                instruction: 'Usa un tono preciso, professionale, ordinato e diretto. Ideale per matematica, fisica e traduzioni accurate.'
-            }
-        };
+  <script>
+    const chatContainer = document.getElementById('chatContainer');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const langSelect = document.getElementById('langSelect');
+    const styleSelect = document.getElementById('styleSelect');
+    const clearBtn = document.getElementById('clearBtn');
 
-        // Stato globale dell'app
-        let state = {
-            mode: 'chat',
-            lang: 'it',
-            tone: 'standard',
-            isThinking: false,
-            messages: [],
-            settings: {
-                provider: 'demo',
-                apiKey: '',
-                model: 'llama-3.1-8b-instant',
-                systemPrompt: DEFAULT_SYSTEM_PROMPT
-            }
-        };
+    function renderIcons() {
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+    renderIcons();
 
-        // Inizializzazione al caricamento
-        window.onload = function () {
-            loadFromStorage();
-            lucide.createIcons();
-            document.getElementById('langSelect').value = state.lang;
-            document.getElementById('toneSelect').value = state.tone;
-            setMode(state.mode);
-            setLanguage(state.lang);
-            setTone(state.tone);
-            renderMessages();
-            updateStatusUI();
-            initTTT();
-            setupTextarea();
-        };
+    function addMessage(text, role) {
+      if (welcomeScreen) welcomeScreen.style.display = 'none';
+      const wrapper = document.createElement('div');
+      wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
 
-        // Caricamento da localStorage
-        function loadFromStorage() {
-            try {
-                const savedSettings = localStorage.getItem('novamind_settings');
-                if (savedSettings) {
-                    state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
-                }
-                const savedPrefs = localStorage.getItem('novamind_prefs');
-                if (savedPrefs) {
-                    const p = JSON.parse(savedPrefs);
-                    if (p.lang && LANGUAGES[p.lang]) state.lang = p.lang;
-                    if (p.tone && TONES[p.tone]) state.tone = p.tone;
-                }
-                const savedMsgs = localStorage.getItem('novamind_messages');
-                if (savedMsgs) {
-                    state.messages = JSON.parse(savedMsgs);
-                }
-            } catch (e) {
-                console.warn('Errore caricamento localStorage:', e);
-            }
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'max-w-[85%] rounded-2xl rounded-br-sm px-4 py-3 text-sm bg-gradient-to-br from-indigo-600 to-purple-600 text-white'
+        : 'max-w-[85%] rounded-2xl rounded-bl-sm px-4 py-3 text-sm glass text-zinc-100';
+      bubble.textContent = text;
+
+      wrapper.appendChild(bubble);
+      chatContainer.appendChild(wrapper);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function generateDemoReply(message, lang, style) {
+      const m = message.toLowerCase();
+
+      const greetings = {
+        it: {
+          standard: 'Ciao! Sono NovaMind AI, come posso aiutarti oggi?',
+          slang: 'Bella bro! Tutto chill? Dimmi che ti serve, spara pure!',
+          pro: 'Buongiorno. Sono NovaMind AI. Come posso assisterti in modo efficiente?'
+        },
+        en: {
+          standard: 'Hi! I am NovaMind AI, how can I help you today?',
+          slang: 'Yo! What’s good? Hit me up with whatever you need, fam!',
+          pro: 'Hello. I am NovaMind AI. How may I assist you today?'
+        },
+        es: {
+          standard: '¡Hola! Soy NovaMind AI, ¿cómo puedo ayudarte hoy?',
+          slang: '¡Qué pasa crack! Dime qué necesitas, sin miedo.',
+          pro: 'Saludos. Soy NovaMind AI. ¿En qué puedo asistirle?'
+        },
+        fr: {
+          standard: 'Salut ! Je suis NovaMind AI, comment puis-je t’aider ?',
+          slang: 'Wesh ! Ça dit quoi ? Dis-moi ce qu’il te faut !',
+          pro: 'Bonjour. Je suis NovaMind AI. Comment puis-je vous aider ?'
+        },
+        de: {
+          standard: 'Hallo! Ich bin NovaMind AI, wie kann ich dir helfen?',
+          slang: 'Yo Digga! Alles fit? Sag an, was geht!',
+          pro: 'Guten Tag. Ich bin NovaMind AI. Wie darf ich Ihnen helfen?'
+        },
+        pt: {
+          standard: 'Olá! Sou a NovaMind AI, como posso ajudar?',
+          slang: 'E aí mano! Manda a braba, o que você precisa?',
+          pro: 'Olá. Sou a NovaMind AI. Como posso auxiliá-lo?'
+        },
+        ja: {
+          standard: 'こんにちは！NovaMind AIです。何かお手伝いできますか？',
+          slang: 'よっ！元気？なんでも聞いてよ！',
+          pro: 'こんにちは。NovaMind AIでございます。ご用件をお伺いいたします。'
         }
+      };
 
-        function savePrefsToStorage() {
-            try {
-                localStorage.setItem('novamind_prefs', JSON.stringify({ lang: state.lang, tone: state.tone }));
-            } catch (e) {}
+      if (['ciao', 'hello', 'hi', 'hey', 'hola', 'salut', 'hallo'].some(g => m.includes(g))) {
+        return (greetings[lang] || greetings.it)[style];
+      }
+
+      if (m.includes('battuta') || m.includes('joke')) {
+        return style === 'slang'
+          ? 'Perché il computer aveva freddo? Perché aveva lasciato Windows aperto! No cap, fa ridere.'
+          : 'Perché il computer aveva freddo? Perché aveva lasciato Windows aperto!';
+      }
+
+      if (m.includes('sci-fi') || m.includes('2150')) {
+        return 'Anno 2150. Le nuvole di neon sopra Nuova Europa riflettevano il silenzio delle torri orbitali quando il terminale di NovaMind si accese da solo...';
+      }
+
+      if (m.includes('traduci') && m.includes('lanciare il sito')) {
+        return 'Traduzione in inglese: "I can’t wait to launch the website!"';
+      }
+
+      const fallback = {
+        it: {
+          standard: `Ho ricevuto: "${message}". Al momento sono in modalità Demo e funziono correttamente!`,
+          slang: `Top! Mi hai scritto "${message}". Sto girando in modalità Demo e spacco, zero bug!`,
+          pro: `Messaggio ricevuto: "${message}". Il sistema opera correttamente in modalità dimostrativa.`
+        },
+        en: {
+          standard: `Got it: "${message}". I am running smoothly in Demo mode!`,
+          slang: `Say less! You wrote "${message}". Running smooth in Demo mode, no cap!`,
+          pro: `Received: "${message}". System is operating normally in demonstration mode.`
         }
-
-        function saveMessagesToStorage() {
-            try {
-                localStorage.setItem('novamind_messages', JSON.stringify(state.messages));
-            } catch (e) {}
-        }
-
-        // Gestione Modalità, Lingua e Tono
-        function setMode(mode) {
-            state.mode = mode;
-            document.querySelectorAll('.mode-chip').forEach(btn => {
-                const m = btn.dataset.mode;
-                btn.className = 'mode-chip shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all active:scale-95 ';
-                if (m === mode) {
-                    btn.className += MODES[m].activeClass;
-                } else {
-                    btn.className += 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white';
-                }
-            });
-            document.getElementById('activeModeLabel').textContent = MODES[mode].label;
-        }
-
-        function setLanguage(lang) {
-            if (!LANGUAGES[lang]) return;
-            state.lang = lang;
-            document.getElementById('activeLangLabel').textContent = LANGUAGES[lang].label;
-            savePrefsToStorage();
-        }
-
-        function setTone(tone) {
-            if (!TONES[tone]) return;
-            state.tone = tone;
-            document.getElementById('activeToneLabel').textContent = TONES[tone].label;
-            savePrefsToStorage();
-        }
-
-        // Gestione Textarea (auto-altezza + Invio)
-        function setupTextarea() {
-            const input = document.getElementById('messageInput');
-            input.addEventListener('input', () => {
-                input.style.height = 'auto';
-                input.style.height = Math.min(input.scrollHeight, 128) + 'px';
-            });
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                }
-            });
-        }
-
-        function useSuggestion(mode, text) {
-            setMode(mode);
-            const input = document.getElementById('messageInput');
-            input.value = text;
-            sendMessage();
-        }
-
-        // Aggiorna stato nell'header
-        function updateStatusUI() {
-            const statusText = document.getElementById('statusText');
-            const statusDot = document.getElementById('statusDot');
-            const arcadeAiStatus = document.getElementById('arcadeAiStatus');
-
-            if (state.isThinking) {
-                statusText.textContent = 'Sta elaborando...';
-                statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_#fbbf24]';
-                arcadeAiStatus.textContent = '⏳ NovaMind sta pensando alla tua risposta...';
-            } else {
-                const modeName = state.settings.provider === 'demo' ? 'Demo' : state.settings.provider.toUpperCase();
-                statusText.textContent = `Online • Pronto (${modeName})`;
-                statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
-                arcadeAiStatus.textContent = 'Gioca mentre l\'AI lavora o per rilassarti!';
-            }
-        }
-
-        // Formattazione leggera per le risposte AI (grassetto, corsivo, blocchi codice)
-        function formatAIText(text) {
-            let safe = text
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-            // Blocchi codice ```...```
-            safe = safe.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
-            // Codice inline `...`
-            safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
-            // Grassetto **...**
-            safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-            // Corsivo *...*
-            safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-            // A capo
-            safe = safe.replace(/\n/g, '<br>');
-            return safe;
-        }
-
-        // Render lista messaggi
-        function renderMessages() {
-            const welcome = document.getElementById('welcomeScreen');
-            const list = document.getElementById('messagesList');
-            const container = document.getElementById('chatContainer');
-
-            if (state.messages.length === 0) {
-                welcome.classList.remove('hidden');
-                list.innerHTML = '';
-                return;
-            }
-            welcome.classList.add('hidden');
-
-            list.innerHTML = state.messages.map((msg, idx) => {
-                if (msg.role === 'user') {
-                    return `
-                        <div class="flex justify-end animate-fade-in-up">
-                            <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm px-4 py-3 bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-900/30 text-sm sm:text-base leading-relaxed">
-                                ${msg.content.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    return `
-                        <div class="flex justify-start items-start gap-2.5 animate-fade-in-up">
-                            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center shrink-0 mt-0.5 shadow">
-                                <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
-                            </div>
-                            <div class="glass max-w-[88%] sm:max-w-[80%] rounded-2xl rounded-tl-sm px-4 py-3 text-slate-100 text-sm sm:text-base leading-relaxed prose-ai">
-                                <div>${formatAIText(msg.content)}</div>
-                                <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-                                    <span>${msg.modeLabel || 'NovaMind AI'}</span>
-                                    <button onclick="copyMessage(${idx}, this)" class="flex items-center gap-1 hover:text-cyan-300 transition">
-                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Copia</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
-            }).join('');
-
-            lucide.createIcons();
-            container.scrollTop = container.scrollHeight;
-        }
-
-        // Copia risposta negli appunti (compatibile iframe)
-        function copyMessage(index, btn) {
-            const text = state.messages[index].content;
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            const span = btn.querySelector('span');
-            if (span) {
-                span.textContent = 'Copiato!';
-                setTimeout(() => span.textContent = 'Copia', 1800);
-            }
-        }
-
-        // Invio messaggio
-        async function sendMessage() {
-            const input = document.getElementById('messageInput');
-            const text = input.value.trim();
-            if (!text || state.isThinking) return;
-
-            // Reset input
-            input.value = '';
-            input.style.height = 'auto';
-
-            // Aggiungi messaggio utente
-            state.messages.push({ role: 'user', content: text });
-            state.isThinking = true;
-            saveMessagesToStorage();
-            renderMessages();
-            updateStatusUI();
-
-            // Mostra banner "sta pensando"
-            document.getElementById('thinkingBanner').classList.remove('hidden');
-            document.getElementById('sendBtn').disabled = true;
-            const container = document.getElementById('chatContainer');
-            container.scrollTop = container.scrollHeight;
-
-            let reply = '';
-            try {
-                if (state.settings.provider === 'demo' || !state.settings.apiKey.trim()) {
-                    // Ritardo realistico per poter giocare in Sala Giochi
-                    await new Promise(r => setTimeout(r, 2400));
-                    reply = generateDemoReply(text, state.mode, state.lang, state.tone);
-                } else {
-                    reply = await callRealAPI(text);
-                }
-            } catch (err) {
-                reply = `⚠️ Ops, si è verificato un problema con la chiamata API:\n\`\`\`\n${err.message}\n\`\`\`\nControlla la chiave API nelle **Impostazioni** oppure passa alla **Modalità Demo**.`;
-            }
-
-            // Salva risposta AI
-            state.messages.push({
-                role: 'assistant',
-                content: reply,
-                modeLabel: `${MODES[state.mode].label} • ${LANGUAGES[state.lang].label} • ${TONES[state.tone].label}`
-            });
-            state.isThinking = false;
-            saveMessagesToStorage();
-
-            // Nascondi banner e aggiorna UI
-            document.getElementById('thinkingBanner').classList.add('hidden');
-            document.getElementById('sendBtn').disabled = false;
-            renderMessages();
-            updateStatusUI();
-
-            // Se la Sala Giochi è aperta, mostra notifica
-            const arcadeModal = document.getElementById('arcadeModal');
-            if (!arcadeModal.classList.contains('hidden')) {
-                document.getElementById('arcadeReadyAlert').classList.remove('hidden');
-                document.getElementById('aiReadyBadge').classList.remove('hidden');
-            }
-        }
-
-        // Chiamata reale a Groq o OpenRouter (compatibile OpenAI)
-        async function callRealAPI(userText) {
-            const url = state.settings.provider === 'groq'
-                ? 'https://api.groq.com/openai/v1/chat/completions'
-                : 'https://openrouter.ai/api/v1/chat/completions';
-
-            const headers = {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${state.settings.apiKey.trim()}`
-            };
-
-            const langName = LANGUAGES[state.lang].apiName;
-            const toneRule = TONES[state.tone].instruction;
-            const systemContent = `${state.settings.systemPrompt}\n\n${MODES[state.mode].promptSuffix}\nLINGUA OBBLIGATORIA: Rispondi interamente in ${langName} (a meno che l'utente non chieda esplicitamente una traduzione verso un'altra lingua).\nSTILE/TONO: ${toneRule}`;
-            const payload = {
-                model: state.settings.model || (state.settings.provider === 'groq' ? 'llama-3.1-8b-instant' : 'meta-llama/llama-3.1-8b-instruct:free'),
-                messages: [
-                    { role: 'system', content: systemContent },
-                    ...state.messages.slice(-10).map(m => ({ role: m.role, content: m.content }))
-                ],
-                temperature: state.mode === 'stem' ? 0.2 : (state.tone === 'slang' ? 0.85 : 0.75)
-            };
-        // Risposte intelligenti simulate per la Modalità Demo (multilingua + slang)
-        function generateDemoReply(text, mode, lang, tone) {
-            const lower = text.toLowerCase();
-
-            // Se l'utente chiede un esercizio STEM
-            if (mode === 'stem' || lower.includes('accelerazione') || lower.includes('risolvi')) {
-                if (tone === 'slang' && lang === 'it') {
-                    return `Fra ci sta, questo si risolve al volo:\n\n**Dati:** \`v₀ = 0 m/s\`, \`a = 2 m/s²\`, \`t = 5 s\`\n**Formula:** \`v = v₀ + a · t\`\n**Risultato:** \`0 + 2 · 5 = 10 m/s\` (tipo **36 km/h**, spacca!).\n\n*In Modalità Demo questo è un esempio: attiva Groq o OpenRouter nelle Impostazioni per far risolvere tutto a Llama!*`;
-                }
-                if (tone === 'slang' && lang === 'en') {
-                    return `No cap, this physics problem is super clean:\n\n**Given:** \`v₀ = 0 m/s\`, \`a = 2 m/s²\`, \`t = 5 s\`\n**Formula:** \`v = v₀ + a · t\`\n**Answer:** \`v = 10 m/s\` (**36 km/h**), easy dub! 🔥`;
-                }
-                return `Ecco la risoluzione passo-passo:\n\n**Dati:**\n- Velocità iniziale: \`v₀ = 0 m/s\` (parte da ferma)\n- Accelerazione costante: \`a = 2 m/s²\`\n- Tempo: \`t = 5 s\`\n\n**Formula (moto rettilineo uniformemente accelerato):**\n\`\`\`\nv = v₀ + a · t\n\`\`\`\n\n**Calcolo:**\n\`v = 0 + 2 · 5 = 10 m/s\` (pari a **36 km/h**).\n\n*Nota: sono in Modalità Demo. Collega la tua API Key di Groq o OpenRouter nelle Impostazioni per usare Llama!*`;
-            }
-
-            // Risposte per Lingua + Tono (Slang / Standard / Pro)
-            const demoByLang = {
-                it: {
-                    slang: `Bella fra! 🔥 Ci sta un sacco quello che hai scritto: **"${text.slice(0, 60)}"**. Questa app spacca di brutto, *lowkey* anche la Sala Giochi qui sopra merita mentre carico la risposta! Quando vuoi il vero **Llama**, schiaffa la chiave di **Groq** o **OpenRouter** nell'ingranaggio in alto e si vola. 🚀`,
-                    standard: `Ciao! Ho ricevuto il tuo messaggio in **Italiano** (*Standard*). Questa è una risposta di anteprima: mentre elaboro puoi divertirti nella **Sala Giochi** qui sopra. Per attivare il vero **Llama**, apri le Impostazioni e inserisci la tua API Key gratuita!`,
-                    pro: `Messaggio ricevuto correttamente. La modalità **Pro / Chiaro** è attiva in lingua **Italiana**. Per elaborazioni complete tramite modelli Llama, configurare la chiave API (Groq o OpenRouter) nella sezione Impostazioni.`
-                },
-                en: {
-                    slang: `Yo bro, that's actually fire 🔥 No cap, **"${text.slice(0, 60)}"** is a whole mood. Lowkey check out the Arcade games while I think—fr it hits different. Plug in your free **Groq** or **OpenRouter** key in Settings to unlock real **Llama**!`,
-                    standard: `Hey! Got your message in **English** (*Standard* mode). I'm currently running in Demo Mode—feel free to play a quick game in the Arcade while I think, or add your free API key in Settings to use **Llama**!`,
-                    pro: `Request acknowledged in **English** (**Pro / Clear** mode). Connect a Groq or OpenRouter API key in Settings to enable full Llama model inference.`
-                },
-                es: {
-                    slang: `¡Qué pasa bro! 🔥 Brutal lo que dices: **"${text.slice(0, 60)}"**. Flipa con la Sala de Juegos mientras proceso, está increíble. Pon tu clave gratis de **Groq** o **OpenRouter** en Ajustes para desbloquear **Llama** de verdad.`,
-                    standard: `¡Hola! Estoy respondiendo en **Español** (modo *Standard*). Mientras pienso puedes probar los minijuegos en la Sala de Juegos. ¡Añade tu API Key en Ajustes para usar Llama real!`,
-                    pro: `Mensaje recibido en **Español** (modo **Pro / Claro**). Configure una clave API de Groq u OpenRouter en Ajustes para utilizar los modelos Llama.`
-                },
-                fr: {
-                    slang: `Wesh frérot ! 🔥 C'est grave lourd ce que tu dis : **"${text.slice(0, 60)}"**. Teste la Salle de Jeux en haut, c'est stylé de ouf. Mets ta clé gratuite **Groq** ou **OpenRouter** dans les Paramètres pour activer **Llama** !`,
-                    standard: `Salut ! Je te réponds en **Français** (mode *Standard*). Pendant que je réfléchis, amuse-toi dans la Salle de Jeux ! Ajoute ta clé API dans les Paramètres pour passer à Llama.`,
-                    pro: `Message reçu en **Français** (mode **Pro / Clair**). Veuillez renseigner une clé API Groq ou OpenRouter dans les Paramètres pour utiliser Llama.`
-                },
-                de: {
-                    slang: `Jo Digga! 🔥 Richtig stabil was du schreibst: **"${text.slice(0, 60)}"**. Zock kurz in der Arcade oben während ich lade, safe geil! Pack deinen **Groq**- oder **OpenRouter**-Key in die Einstellungen für echtes **Llama**.`,
-                    standard: `Hallo! Ich antworte dir auf **Deutsch** (*Standard*-Modus). Während ich nachdenke, kannst du in der Spielhalle spielen. Für echtes Llama gib einfach deinen API-Key in den Einstellungen ein!`,
-                    pro: `Nachricht auf **Deutsch** erhalten (**Pro / Klar**-Modus). Hinterlegen Sie einen Groq- oder OpenRouter-API-Key in den Einstellungen, um Llama zu nutzen.`
-                },
-                pt: {
-                    slang: `Fala mano! 🔥 Muito brabo isso: **"${text.slice(0, 60)}"**. Testa os joguinhos ali em cima enquanto eu penso, tá top demais! Cola tua chave grátis da **Groq** ou **OpenRouter** nas Configurações pra rodar **Llama** de verdade.`,
-                    standard: `Olá! Estou respondendo em **Português** (modo *Standard*). Enquanto penso, aproveite os jogos da Arcade! Adicione sua API Key nas Configurações para usar o Llama real.`,
-                    pro: `Mensagem recebida em **Português** (modo **Pro / Claro**). Configure uma chave API da Groq ou OpenRouter nas Configurações para ativar o Llama.`
-                },
-                ja: {
-                    slang: `マジで最高！🔥 **「${text.slice(0, 35)}」**ってめっちゃいいセンスじゃん！考えてる間、上のゲームセンターで遊んでみて、やばいくらい楽しいから！設定に **Groq** か **OpenRouter** の無料APIキーを入れれば本物の **Llama** が動くよ！`,
-                    standard: `こんにちは！**日本語**（*Standard*モード）で返答しています。Demoモード中ですが、上のミニゲームで遊びながら待てます。設定でAPIキーを入れると本物のLlamaが使えます！`,
-                    pro: `**日本語**（**Pro / クリア**モード）でメッセージを受信しました。設定からGroqまたはOpenRouterのAPIキーを入力すると、Llamaモデルが有効になります。`
-                }
-            };
-
-            const pack = demoByLang[lang] || demoByLang.it;
-            return pack[tone] || pack.standard;
-        }
-
-        // ==================== GESTIONE IMPOSTAZIONI ====================
-        function openSettings() {
-            document.getElementById('providerSelect').value = state.settings.provider;
-            document.getElementById('apiKeyInput').value = state.settings.apiKey;
-            document.getElementById('modelInput').value = state.settings.model;
-            document.getElementById('systemPromptInput').value = state.settings.systemPrompt;
-            toggleApiFields();
-            document.getElementById('settingsModal').classList.remove('hidden');
-        }
-
-        function closeSettings() {
-            document.getElementById('settingsModal').classList.add('hidden');
-        }
-
-        function toggleApiFields() {
-            const provider = document.getElementById('providerSelect').value;
-            const fields = document.getElementById('apiFields');
-            const modelInput = document.getElementById('modelInput');
-            if (provider === 'demo') {
-                fields.classList.add('hidden');
-            } else {
-                fields.classList.remove('hidden');
-                if (provider === 'groq' && !modelInput.value.includes('llama')) {
-                    modelInput.value = 'llama-3.1-8b-instant';
-                } else if (provider === 'openrouter' && !modelInput.value.includes('/')) {
-                    modelInput.value = 'meta-llama/llama-3.1-8b-instruct:free';
-                }
-            }
-        }
-
-        function saveSettings() {
-            state.settings = {
-                provider: document.getElementById('providerSelect').value,
-                apiKey: document.getElementById('apiKeyInput').value.trim(),
-                model: document.getElementById('modelInput').value.trim() || 'llama-3.1-8b-instant',
-                systemPrompt: document.getElementById('systemPromptInput').value.trim() || DEFAULT_SYSTEM_PROMPT
-            };
-            localStorage.setItem('novamind_settings', JSON.stringify(state.settings));
-            updateStatusUI();
-            closeSettings();
-        }
-
-        function clearChat() {
-            state.messages = [];
-            saveMessagesToStorage();
-            renderMessages();
-            closeSettings();
-        }
-
-        // ==================== GESTIONE SALA GIOCHI ====================
-        function toggleArcade(show) {
-            const modal = document.getElementById('arcadeModal');
-            if (show) {
-                modal.classList.remove('hidden');
-                document.getElementById('aiReadyBadge').classList.add('hidden');
-                if (!state.isThinking) {
-                    document.getElementById('arcadeReadyAlert').classList.add('hidden');
-                }
-            } else {
-                modal.classList.add('hidden');
-                stopSnakeLoop();
-                stopReflexTimer();
-            }
-        }
-
-        function switchGame(game) {
-            ['ttt', 'snake', 'reflex'].forEach(g => {
-                document.getElementById(`game-${g}`).classList.toggle('hidden', g !== game);
-                const tab = document.getElementById(`tab-${g}`);
-                if (g === game) {
-                    tab.className = 'game-tab py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-violet-600 text-white shadow';
-                } else {
-                    tab.className = 'game-tab py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:bg-white/10';
-                }
-            });
-            if (game !== 'snake') stopSnakeLoop();
-            if (game !== 'reflex') stopReflexTimer();
-            if (game === 'snake') drawSnakeFrame();
-        }
-
-        // -------------------- 1. TRIS (Tic-Tac-Toe) --------------------
-        let tttBoard = Array(9).fill('');
-        let tttOver = false;
-        let tttStats = { wins: 0, draws: 0, losses: 0 };
-
-        function initTTT() {
-            const boardEl = document.getElementById('tttBoard');
-            boardEl.innerHTML = '';
-            for (let i = 0; i < 9; i++) {
-                const cell = document.createElement('button');
-                cell.className = 'rounded-2xl bg-navy-950/90 border border-white/15 hover:border-cyan-400/60 text-3xl sm:text-4xl font-display font-bold flex items-center justify-center transition-all active:scale-95';
-                cell.onclick = () => playTTT(i);
-                cell.id = `ttt-cell-${i}`;
-                boardEl.appendChild(cell);
-            }
-        }
-
-        function playTTT(i) {
-            if (tttOver || tttBoard[i] !== '') return;
-            tttBoard[i] = 'X';
-            renderTTT();
-            if (checkTTTEnd('X')) return;
-
-            document.getElementById('tttMessage').textContent = 'Sta pensando il bot...';
-            setTimeout(() => {
-                const move = getBestTTTMove();
-                if (move !== -1) {
-                    tttBoard[move] = 'O';
-                    renderTTT();
-                    checkTTTEnd('O');
-                }
-            }, 260);
-        }
-
-        function getBestTTTMove() {
-            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-            // 1. Vinci se possibile
-            for (const [a,b,c] of wins) {
-                const line = [tttBoard[a], tttBoard[b], tttBoard[c]];
-                if (line.filter(v => v === 'O').length === 2 && line.includes('')) return [a,b,c][line.indexOf('')];
-            }
-            // 2. Blocca giocatore
-            for (const [a,b,c] of wins) {
-                const line = [tttBoard[a], tttBoard[b], tttBoard[c]];
-                if (line.filter(v => v === 'X').length === 2 && line.includes('')) return [a,b,c][line.indexOf('')];
-            }
-            // 3. Centro o casuale
-            if (tttBoard[4] === '') return 4;
-            const empty = tttBoard.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
-            return empty.length ? empty[Math.floor(Math.random() * empty.length)] : -1;
-        }
-
-        function checkTTTEnd(player) {
-            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-            const won = wins.some(([a,b,c]) => tttBoard[a] === player && tttBoard[b] === player && tttBoard[c] === player);
-            if (won) {
-                tttOver = true;
-                if (player === 'X') {
-                    tttStats.wins++;
-                    document.getElementById('tttMessage').textContent = '🎉 Hai vinto!';
-                } else {
-                    tttStats.losses++;
-                    document.getElementById('tttMessage').textContent = '🤖 Ha vinto il bot!';
-                }
-                updateTTTStats();
-                return true;
-            }
-            if (!tttBoard.includes('')) {
-                tttOver = true;
-                tttStats.draws++;
-                document.getElementById('tttMessage').textContent = '🤝 Pareggio!';
-                updateTTTStats();
-                return true;
-            }
-            document.getElementById('tttMessage').textContent = player === 'O' ? 'Tocca a te! (X)' : 'Turno del bot (O)';
-            return false;
-        }
-
-        function renderTTT() {
-            for (let i = 0; i < 9; i++) {
-                const cell = document.getElementById(`ttt-cell-${i}`);
-                cell.textContent = tttBoard[i];
-                cell.style.color = tttBoard[i] === 'X' ? '#22d3ee' : '#e879f9';
-            }
-        }
-
-        function updateTTTStats() {
-            document.getElementById('tttWins').textContent = tttStats.wins;
-            document.getElementById('tttDraws').textContent = tttStats.draws;
-            document.getElementById('tttLosses').textContent = tttStats.losses;
-        }
-
-        function resetTTT() {
-            tttBoard = Array(9).fill('');
-            tttOver = false;
-            document.getElementById('tttMessage').textContent = 'Tocca a te! (X)';
-            renderTTT();
-        }
-
-        // -------------------- 2. SNAKE NEON --------------------
-        const snakeCanvas = document.getElementById('snakeCanvas');
-        const snakeCtx = snakeCanvas.getContext('2d');
-        const GRID = 14;
-        const TILE = 20; // 14 * 20 = 280px
-        let snake = [{x: 7, y: 7}];
-        let food = {x: 10, y: 7};
-        let snakeDir = 'RIGHT';
-        let nextSnakeDir = 'RIGHT';
-        let snakeScore = 0;
-        let snakeBest = parseInt(localStorage.getItem('novamind_snake_best') || '0', 10);
-        let snakeTimer = null;
-
-        document.getElementById('snakeBest').textContent = snakeBest;
-
-        function startSnakeGame() {
-            snake = [{x: 7, y: 7}, {x: 6, y: 7}, {x: 5, y: 7}];
-            snakeDir = 'RIGHT';
-            nextSnakeDir = 'RIGHT';
-            snakeScore = 0;
-            document.getElementById('snakeScore').textContent = '0';
-            document.getElementById('snakeStatus').textContent = 'In corso... buona fortuna!';
-            spawnFood();
-            stopSnakeLoop();
-            snakeTimer = setInterval(stepSnake, 130);
-        }
-
-        function stopSnakeLoop() {
-            if (snakeTimer) {
-                clearInterval(snakeTimer);
-                snakeTimer = null;
-            }
-        }
-
-        function spawnFood() {
-            food = {
-                x: Math.floor(Math.random() * GRID),
-                y: Math.floor(Math.random() * GRID)
-            };
-        }
-
-        function changeSnakeDir(dir) {
-            if (dir === 'UP' && snakeDir !== 'DOWN') nextSnakeDir = 'UP';
-            if (dir === 'DOWN' && snakeDir !== 'UP') nextSnakeDir = 'DOWN';
-            if (dir === 'LEFT' && snakeDir !== 'RIGHT') nextSnakeDir = 'LEFT';
-            if (dir === 'RIGHT' && snakeDir !== 'LEFT') nextSnakeDir = 'RIGHT';
-        }
-
-        // Controlli tastiera per Snake
-        window.addEventListener('keydown', (e) => {
-            if (document.getElementById('arcadeModal').classList.contains('hidden')) return;
-            if (document.getElementById('game-snake').classList.contains('hidden')) return;
-            const map = {
-                ArrowUp: 'UP', w: 'UP', W: 'UP',
-                ArrowDown: 'DOWN', s: 'DOWN', S: 'DOWN',
-                ArrowLeft: 'LEFT', a: 'LEFT', A: 'LEFT',
-                ArrowRight: 'RIGHT', d: 'RIGHT', D: 'RIGHT'
-            };
-            if (map[e.key]) {
-                e.preventDefault();
-                changeSnakeDir(map[e.key]);
-            }
-        });
-
-        function stepSnake() {
-            snakeDir = nextSnakeDir;
-            const head = { ...snake[0] };
-            if (snakeDir === 'UP') head.y--;
-            if (snakeDir === 'DOWN') head.y++;
-            if (snakeDir === 'LEFT') head.x--;
-            if (snakeDir === 'RIGHT') head.x++;
-
-            // Collisione muri o se stesso
-            if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID || snake.some(s => s.x === head.x && s.y === head.y)) {
-                stopSnakeLoop();
-                document.getElementById('snakeStatus').textContent = '💥 Game Over! Premi "Avvia" per riprovare.';
-                return;
-            }
-
-            snake.unshift(head);
-            if (head.x === food.x && head.y === food.y) {
-                snakeScore++;
-                document.getElementById('snakeScore').textContent = snakeScore;
-                if (snakeScore > snakeBest) {
-                    snakeBest = snakeScore;
-                    document.getElementById('snakeBest').textContent = snakeBest;
-                    localStorage.setItem('novamind_snake_best', snakeBest);
-                }
-                spawnFood();
-            } else {
-                snake.pop();
-            }
-            drawSnakeFrame();
-        }
-
-        function drawSnakeFrame() {
-            snakeCtx.fillStyle = '#070b1a';
-            snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-
-            // Griglia sottile
-            snakeCtx.strokeStyle = 'rgba(148,163,184,0.06)';
-            for (let i = 0; i < GRID; i++) {
-                snakeCtx.beginPath();
-                snakeCtx.moveTo(i * TILE, 0);
-                snakeCtx.lineTo(i * TILE, snakeCanvas.height);
-                snakeCtx.stroke();
-                snakeCtx.beginPath();
-                snakeCtx.moveTo(0, i * TILE);
-                snakeCtx.lineTo(snakeCanvas.width, i * TILE);
-                snakeCtx.stroke();
-            }
-
-            // Cibo (neon ciano)
-            snakeCtx.fillStyle = '#22d3ee';
-            snakeCtx.shadowBlur = 12;
-            snakeCtx.shadowColor = '#22d3ee';
-            snakeCtx.beginPath();
-            snakeCtx.arc(food.x * TILE + TILE/2, food.y * TILE + TILE/2, TILE/2.6, 0, Math.PI * 2);
-            snakeCtx.fill();
-
-            // Serpente (viola elettrico)
-            snakeCtx.shadowBlur = 8;
-            snakeCtx.shadowColor = '#a855f7';
-            snake.forEach((seg, idx) => {
-                snakeCtx.fillStyle = idx === 0 ? '#e879f9' : '#8b5cf6';
-                snakeCtx.fillRect(seg.x * TILE + 2, seg.y * TILE + 2, TILE - 4, TILE - 4);
-            });
-            snakeCtx.shadowBlur = 0;
-        }
-
-        // -------------------- 3. SFIDA DI RIFLESSI --------------------
-        let reflexScore = 0;
-        let reflexTimeLeft = 15;
-        let reflexInterval = null;
-        let reflexBest = parseInt(localStorage.getItem('novamind_reflex_best') || '0', 10);
-        document.getElementById('reflexBest').textContent = reflexBest;
-
-        function startReflexGame() {
-            reflexScore = 0;
-            reflexTimeLeft = 15;
-            document.getElementById('reflexScore').textContent = '0';
-            document.getElementById('reflexTime').textContent = '15s';
-            document.getElementById('reflexIntro').classList.add('hidden');
-            document.getElementById('reflexTarget').classList.remove('hidden');
-            moveReflexTarget();
-
-            stopReflexTimer();
-            reflexInterval = setInterval(() => {
-                reflexTimeLeft--;
-                document.getElementById('reflexTime').textContent = `${reflexTimeLeft}s`;
-                if (reflexTimeLeft <= 0) {
-                    stopReflexTimer();
-                    document.getElementById('reflexTarget').classList.add('hidden');
-                    const intro = document.getElementById('reflexIntro');
-                    intro.textContent = `⏱ Tempo scaduto! Hai fatto ${reflexScore} punti!`;
-                    intro.classList.remove('hidden');
-                }
-            }, 1000);
-        }
-
-        function stopReflexTimer() {
-            if (reflexInterval) {
-                clearInterval(reflexInterval);
-                reflexInterval = null;
-            }
-        }
-
-        function hitReflexTarget() {
-            reflexScore++;
-            document.getElementById('reflexScore').textContent = reflexScore;
-            if (reflexScore > reflexBest) {
-                reflexBest = reflexScore;
-                document.getElementById('reflexBest').textContent = reflexBest;
-                localStorage.setItem('novamind_reflex_best', reflexBest);
-            }
-            moveReflexTarget();
-        }
-
-        function moveReflexTarget() {
-            const arena = document.getElementById('reflexArena');
-            const target = document.getElementById('reflexTarget');
-            const maxX = Math.max(0, arena.clientWidth - 56);
-            const maxY = Math.max(0, arena.clientHeight - 56);
-            target.style.left = `${Math.floor(Math.random() * maxX) + 4}px`;
-            target.style.top = `${Math.floor(Math.random() * maxY) + 4}px`;
-        }
-    </script>
+      };
+
+      const set = fallback[lang] || fallback.it;
+      return set[style] || set.standard;
+    }
+
+    function sendMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      addMessage(clean, 'user');
+      userInput.value = '';
+
+      setTimeout(() => {
+        const reply = generateDemoReply(clean, langSelect.value, styleSelect.value);
+        addMessage(reply, 'ai');
+      }, 350);
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage(userInput.value);
+    });
+
+    document.querySelectorAll('.suggestion').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sendMessage(btn.getAttribute('data-prompt'));
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      chatContainer.querySelectorAll('.flex').forEach(el => el.remove());
+      if (welcomeScreen) welcomeScreen.style.display = 'block';
+    });
+  </script>
 </body>
 </html>
-
