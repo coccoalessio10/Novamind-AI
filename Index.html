@@ -3,24 +3,578 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NovaMind AI</title>
+  <title>NovaMind AI — Assistente e Sala Giochi</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
+    :root { color-scheme: dark; }
     body {
-      background: radial-gradient(circle at top, #1e1b4b, #09090b 65%);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #2e1065 0%, #0f172a 40%, #09090b 85%);
       color: #f4f4f5;
-      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
     }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', system-ui, sans-serif; }
     .glass {
-      background: rgba(24, 24, 27, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(24, 24, 27, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .glass-strong {
+      background: rgba(15, 15, 20, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+    .mode-pill.active {
+      background: linear-gradient(135deg, #6366f1, #9333ea);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 18px rgba(99, 102, 241, 0.35);
+    }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="flex flex-col min-h-screen">
 
-  <!-- Header -->
-  <header class="glass sticky top-0 z-20 px-4 py-3 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500
+  <!-- HEADER -->
+  <header class="glass-strong sticky top-0 z-30 px-4 py-3 border-b border-white/10">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow-lg shadow-purple-500/25">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8a2 2 0 001.3 1.3L21 12l-5.8 1.9a2 2 0 00-1.3 1.3L12 21l-1.9-5.8a2 2 0 00-1.3-1.3L3 12l5.8-1.9a2 2 0 001.3-1.3L12 3z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base leading-tight truncate">NovaMind AI</h1>
+          <p id="statusText" class="text-xs text-emerald-400 flex items-center gap-1.5 truncate">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+            Online • Pronto (Demo)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openGamesBtn" title="Minigiochi" class="w-9 h-9 rounded-xl glass flex items-center justify-center hover:bg-white/10 active:scale-95 transition">
+          <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12h4m-2-2v4m7-1h.01M18 11h.01M5 6h14a3 3 0 013 3v6a3 3 0 01-3 3h-2.5l-2-2h-5l-2 2H5a3 3 0 01-3-3V9a3 3 0 013-3z"/>
+          </svg>
+        </button>
+        <button id="openSettingsBtn" title="Impostazioni AI" class="w-9 h-9 rounded-xl glass flex items-center justify-center hover:bg-white/10 active:scale-95 transition">
+          <svg class="w-4 h-4 text-zinc-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+        <button id="clearBtn" title="Nuova chat" class="w-9 h-9 rounded-xl glass flex items-center justify-center hover:bg-white/10 active:scale-95 transition">
+          <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTROLLI E BARRA DI INVIO IN ALTO (lontano dal badge Powered by Netlify) -->
+  <section class="px-4 pt-3 pb-2 max-w-3xl w-full mx-auto space-y-2.5">
+    <!-- Modalità -->
+    <div class="flex gap-2 overflow-x-auto scrollbar-none pb-0.5">
+      <button class="mode-pill active px-3.5 py-1.5 rounded-full text-xs font-medium glass whitespace-nowrap transition" data-mode="chat">Conversazione</button>
+      <button class="mode-pill px-3.5 py-1.5 rounded-full text-xs font-medium glass whitespace-nowrap transition" data-mode="creative">Scrittura Creativa</button>
+      <button class="mode-pill px-3.5 py-1.5 rounded-full text-xs font-medium glass whitespace-nowrap transition" data-mode="translate">Traduzione</button>
+      <button class="mode-pill px-3.5 py-1.5 rounded-full text-xs font-medium glass whitespace-nowrap transition" data-mode="math">Matematica & Fisica</button>
+    </div>
+
+    <!-- Lingua e Stile -->
+    <div class="flex gap-2">
+      <select id="langSelect" class="flex-1 glass rounded-xl px-3 py-2 text-xs font-medium text-zinc-100 outline-none focus:border-indigo-500">
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="pt">🇵🇹 Português</option>
+        <option value="ja">🇯🇵 日本語</option>
+      </select>
+      <select id="styleSelect" class="flex-1 glass rounded-xl px-3 py-2 text-xs font-medium text-zinc-100 outline-none focus:border-indigo-500">
+        <option value="standard">✨ Standard</option>
+        <option value="slang">🔥 Slang / Gen-Z</option>
+        <option value="pro">💼 Pro / Chiaro</option>
+      </select>
+    </div>
+
+    <!-- BARRA DI INPUT + TASTO INVIA IN ALTO -->
+    <form id="chatForm" class="flex items-center gap-2 pt-1">
+      <input
+        id="userInput"
+        type="text"
+        placeholder="Scrivi un messaggio a NovaMind AI..."
+        autocomplete="off"
+        class="flex-1 glass-strong rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-400 outline-none focus:border-indigo-500 shadow-inner"
+      />
+      <button
+        type="submit"
+        id="sendBtn"
+        class="px-4 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center gap-2 shrink-0 hover:opacity-90 active:scale-95 transition font-semibold text-sm text-white shadow-lg shadow-indigo-500/25"
+        aria-label="Invia"
+      >
+        <span>Invia</span>
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+        </svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- AREA CHAT -->
+  <main id="chatContainer" class="flex-1 overflow-y-auto px-4 pt-3 pb-28 max-w-3xl w-full mx-auto space-y-3">
+    <div id="welcomeScreen" class="text-center py-6 space-y-5 fade-in">
+      <div class="space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold font-display">
+          Ciao! Sono <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-fuchsia-400 bg-clip-text text-transparent">NovaMind AI</span>
+        </h2>
+        <p class="text-zinc-400 text-sm max-w-md mx-auto">
+          La barra per scrivere e il tasto <b>Invia</b> sono in alto, completamente liberi dal badge di Netlify.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3 text-left">
+        <button class="suggestion glass p-4 rounded-2xl hover:bg-white/10 transition" data-prompt="Raccontami una battuta">
+          <div class="text-xs font-semibold text-indigo-400 mb-1">Conversazione</div>
+          <div class="text-sm text-zinc-200">"Raccontami una battuta"</div>
+        </button>
+        <button class="suggestion glass p-4 rounded-2xl hover:bg-white/10 transition" data-prompt="Scrivi l'inizio di un racconto sci-fi nel 2150">
+          <div class="text-xs font-semibold text-purple-400 mb-1">Scrittura Creativa</div>
+          <div class="text-sm text-zinc-200">"Scrivi l'inizio di un racconto sci-fi nel 2150"</div>
+        </button>
+        <button class="suggestion glass p-4 rounded-2xl hover:bg-white/10 transition" data-prompt="Traduci in inglese: Non vedo l'ora di lanciare il sito!">
+          <div class="text-xs font-semibold text-sky-400 mb-1">Traduzione</div>
+          <div class="text-sm text-zinc-200">"Traduci in inglese: Non vedo l'ora di lanciare il sito!"</div>
+        </button>
+        <button class="suggestion glass p-4 rounded-2xl hover:bg-white/10 transition" data-prompt="Un'auto accelera a 2 m/s². Che velocità ha dopo 5 s?">
+          <div class="text-xs font-semibold text-emerald-400 mb-1">Matematica & Fisica</div>
+          <div class="text-sm text-zinc-200">"Un'auto accelera a 2 m/s². Che velocità ha dopo 5 s?"</div>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODALE IMPOSTAZIONI API -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-strong w-full max-w-md rounded-3xl p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold font-display">Impostazioni AI</h3>
+        <button id="closeSettingsBtn" class="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-white/10">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Modalità / Provider</label>
+          <select id="providerSelect" class="w-full glass rounded-xl px-3 py-2.5 outline-none text-white">
+            <option value="demo">Demo Integrata (Gratis, senza chiave)</option>
+            <option value="groq">Groq API (Llama 3)</option>
+            <option value="openrouter">OpenRouter API</option>
+          </select>
+        </div>
+
+        <div id="apiKeyGroup" class="hidden space-y-2">
+          <label class="block text-xs text-zinc-400">API Key (salvata solo sul tuo dispositivo)</label>
+          <input id="apiKeyInput" type="password" placeholder="Incolla la tua API key..." class="w-full glass rounded-xl px-3 py-2.5 outline-none text-white placeholder-zinc-500" />
+          <label class="block text-xs text-zinc-400">Modello (opzionale)</label>
+          <input id="modelInput" type="text" placeholder="es. llama-3.1-8b-instant" class="w-full glass rounded-xl px-3 py-2.5 outline-none text-white placeholder-zinc-500" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-sm font-semibold text-white hover:opacity-90">
+          Salva
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE MINIGIOCHI -->
+  <div id="gamesModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-strong w-full max-w-md rounded-3xl p-5 space-y-4 fade-in max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold font-display">Sala Giochi NovaMind</h3>
+        <button id="closeGamesBtn" class="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-white/10">✕</button>
+      </div>
+
+      <div class="flex gap-2">
+        <button class="game-tab flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white" data-game="tris">Tris vs AI</button>
+        <button class="game-tab flex-1 py-2 rounded-xl text-xs font-semibold glass text-zinc-300" data-game="num">Indovina Numero</button>
+        <button class="game-tab flex-1 py-2 rounded-xl text-xs font-semibold glass text-zinc-300" data-game="quiz">Quiz Lampo</button>
+      </div>
+
+      <!-- Gioco 1: Tris -->
+      <div id="game-tris" class="space-y-3">
+        <p id="trisStatus" class="text-sm text-center text-zinc-300">Tocca una casella per iniziare (tu sei X)</p>
+        <div id="trisBoard" class="grid grid-cols-3 gap-2 max-w-[240px] mx-auto"></div>
+        <button id="trisReset" class="w-full py-2 rounded-xl glass text-xs font-semibold hover:bg-white/10">Ricomincia Tris</button>
+      </div>
+
+      <!-- Gioco 2: Indovina Numero -->
+      <div id="game-num" class="hidden space-y-3 text-center">
+        <p class="text-sm text-zinc-300">Ho pensato un numero da <b>1 a 50</b>. Riesci a trovarlo?</p>
+        <div class="flex gap-2">
+          <input id="numInput" type="number" min="1" max="50" placeholder="1-50" class="flex-1 glass rounded-xl px-3 py-2 text-center text-white outline-none" />
+          <button id="numTryBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-sm font-semibold text-white">Prova</button>
+        </div>
+        <p id="numFeedback" class="text-sm text-indigo-300 min-h-[20px]"></p>
+        <button id="numReset" class="w-full py-2 rounded-xl glass text-xs font-semibold hover:bg-white/10">Nuovo Numero</button>
+      </div>
+
+      <!-- Gioco 3: Quiz -->
+      <div id="game-quiz" class="hidden space-y-3">
+        <p id="quizQ" class="text-sm font-semibold text-white"></p>
+        <div id="quizOptions" class="space-y-2"></div>
+        <p id="quizScore" class="text-xs text-center text-emerald-400"></p>
+        <button id="quizNext" class="w-full py-2 rounded-xl glass text-xs font-semibold hover:bg-white/10">Prossima domanda</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Stato app
+    const state = {
+      mode: 'chat',
+      provider: localStorage.getItem('nm_provider') || 'demo',
+      apiKey: localStorage.getItem('nm_apikey') || '',
+      model: localStorage.getItem('nm_model') || 'llama-3.1-8b-instant',
+      history: []
+    };
+
+    // Elementi DOM
+    const chatContainer = document.getElementById('chatContainer');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const langSelect = document.getElementById('langSelect');
+    const styleSelect = document.getElementById('styleSelect');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusText = document.getElementById('statusText');
+
+    // Modali
+    const settingsModal = document.getElementById('settingsModal');
+    const providerSelect = document.getElementById('providerSelect');
+    const apiKeyGroup = document.getElementById('apiKeyGroup');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelInput = document.getElementById('modelInput');
+    const gamesModal = document.getElementById('gamesModal');
+
+    function updateStatus() {
+      const label = state.provider === 'demo'
+        ? 'Online • Pronto (Demo)'
+        : state.provider === 'groq' ? 'Online • Groq API' : 'Online • OpenRouter API';
+      statusText.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>${label}`;
+    }
+    updateStatus();
+
+    // Selezione modalità
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+      });
+    });
+
+    // Impostazioni
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      providerSelect.value = state.provider;
+      apiKeyInput.value = state.apiKey;
+      modelInput.value = state.model;
+      apiKeyGroup.classList.toggle('hidden', state.provider === 'demo');
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+    providerSelect.addEventListener('change', () => {
+      apiKeyGroup.classList.toggle('hidden', providerSelect.value === 'demo');
+    });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      state.provider = providerSelect.value;
+      state.apiKey = apiKeyInput.value.trim();
+      state.model = modelInput.value.trim() || 'llama-3.1-8b-instant';
+      localStorage.setItem('nm_provider', state.provider);
+      localStorage.setItem('nm_apikey', state.apiKey);
+      localStorage.setItem('nm_model', state.model);
+      updateStatus();
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+
+    // Aggiungi messaggio (in cima, così si legge subito sotto la barra in alto)
+    function addMessage(text, role) {
+      if (welcomeScreen) welcomeScreen.style.display = 'none';
+      const wrapper = document.createElement('div');
+      wrapper.className = (role === 'user' ? 'flex justify-end' : 'flex justify-start') + ' fade-in msg-item';
+
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'max-w-[85%] rounded-2xl rounded-br-sm px-4 py-3 text-sm bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md whitespace-pre-wrap'
+        : 'max-w-[85%] rounded-2xl rounded-bl-sm px-4 py-3 text-sm glass text-zinc-100 shadow-md whitespace-pre-wrap';
+      bubble.textContent = text;
+
+      wrapper.appendChild(bubble);
+      chatContainer.insertBefore(wrapper, chatContainer.firstChild);
+      return bubble;
+    }
+
+    // Risposte Demo intelligenti
+    function generateDemoReply(message, lang, style, mode) {
+      const m = message.toLowerCase();
+
+      const greetings = {
+        it: {
+          standard: 'Ciao! Sono NovaMind AI, pronto ad aiutarti. Cosa vuoi fare?',
+          slang: 'Bella bro! Tutto chill? Spara pure quello che ti serve!',
+          pro: 'Buongiorno. Sono NovaMind AI. Come posso assisterti?'
+        },
+        en: {
+          standard: 'Hi! I am NovaMind AI. How can I help you today?',
+          slang: 'Yo! What’s good? Hit me up with whatever you need!',
+          pro: 'Hello. I am NovaMind AI. How may I assist you?'
+        },
+        es: {
+          standard: '¡Hola! Soy NovaMind AI, ¿en qué puedo ayudarte?',
+          slang: '¡Qué pasa crack! Dime qué necesitas.',
+          pro: 'Saludos. Soy NovaMind AI. ¿Cómo puedo asistirle?'
+        },
+        fr: {
+          standard: 'Salut ! Je suis NovaMind AI, comment puis-je t’aider ?',
+          slang: 'Wesh ! Ça dit quoi ? Dis-moi tout !',
+          pro: 'Bonjour. Je suis NovaMind AI. Comment puis-je vous aider ?'
+        },
+        de: {
+          standard: 'Hallo! Ich bin NovaMind AI, wie kann ich dir helfen?',
+          slang: 'Yo! Alles fit? Sag an, was geht!',
+          pro: 'Guten Tag. Ich bin NovaMind AI. Wie darf ich helfen?'
+        },
+        pt: {
+          standard: 'Olá! Sou a NovaMind AI, como posso ajudar?',
+          slang: 'E aí mano! Manda a braba, o que precisa?',
+          pro: 'Olá. Sou a NovaMind AI. Como posso auxiliá-lo?'
+        },
+        ja: {
+          standard: 'こんにちは！NovaMind AIです。何かお手伝いできますか？',
+          slang: 'よっ！元気？なんでも聞いてよ！',
+          pro: 'こんにちは。NovaMind AIでございます。ご用件をお伺いいたします。'
+        }
+      };
+
+      if (['ciao', 'hello', 'hi', 'hey', 'hola', 'salut', 'hallo'].some(g => m === g || m.startsWith(g + ' '))) {
+        return (greetings[lang] || greetings.it)[style];
+      }
+      if (m.includes('battuta') || m.includes('joke')) {
+        return 'Perché il computer aveva freddo? Perché aveva lasciato Windows aperto!';
+      }
+      if (m.includes('sci-fi') || m.includes('2150')) {
+        return 'Anno 2150. Le piogge al neon sopra Nuova Europa illuminavano le torri orbitali quando il nucleo di NovaMind emise il suo primo segnale autonomo...';
+      }
+      if (m.includes('traduci') && m.includes('lanciare il sito')) {
+        return 'Traduzione in inglese:\n"I can’t wait to launch the website!"';
+      }
+      if (m.includes('accelera') && m.includes('5 s')) {
+        return 'Formula: v = a × t\nCalcolo: v = 2 m/s² × 5 s = 10 m/s (pari a 36 km/h).';
+      }
+
+      const modeTag = mode === 'creative' ? '[Scrittura Creativa]' : mode === 'translate' ? '[Traduzione]' : mode === 'math' ? '[Math & Fisica]' : '[Chat]';
+      return `${modeTag} Ho ricevuto: "${message}".\nSto funzionando correttamente in Modalità Demo (${lang.toUpperCase()} • ${style}). Se vuoi risposte LLM illimitate, apri l’ingranaggio in alto e collega una chiave Groq o OpenRouter!`;
+    }
+
+    async function callExternalAI(message) {
+      const url = state.provider === 'groq'
+        ? 'https://api.groq.com/openai/v1/chat/completions'
+        : 'https://openrouter.ai/api/v1/chat/completions';
+
+      const sys = `Sei NovaMind AI. Rispondi nella lingua "${langSelect.value}", con stile "${styleSelect.value}" e modalità "${state.mode}".`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${state.apiKey}`
+        },
+        body: JSON.stringify({
+          model: state.model,
+          messages: [
+            { role: 'system', content: sys },
+            { role: 'user', content: message }
+          ]
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content || 'Nessuna risposta ricevuta.';
+    }
+
+    async function sendMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      addMessage(clean, 'user');
+      userInput.value = '';
+
+      if (state.provider === 'demo' || !state.apiKey) {
+        setTimeout(() => {
+          const reply = generateDemoReply(clean, langSelect.value, styleSelect.value, state.mode);
+          addMessage(reply, 'ai');
+        }, 250);
+        return;
+      }
+
+      const thinking = addMessage('Sto elaborando...', 'ai');
+      try {
+        const reply = await callExternalAI(clean);
+        thinking.textContent = reply;
+      } catch (err) {
+        thinking.textContent = `Errore API (${err.message}). Controlla la chiave nelle impostazioni o torna in Modalità Demo.`;
+      }
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage(userInput.value);
+    });
+
+    document.querySelectorAll('.suggestion').forEach(btn => {
+      btn.addEventListener('click', () => sendMessage(btn.dataset.prompt));
+    });
+
+    clearBtn.addEventListener('click', () => {
+      chatContainer.querySelectorAll('.msg-item').forEach(el => el.remove());
+      if (welcomeScreen) welcomeScreen.style.display = 'block';
+    });
+
+    // === MINIGIOCHI ===
+    document.getElementById('openGamesBtn').addEventListener('click', () => {
+      gamesModal.classList.remove('hidden');
+      gamesModal.classList.add('flex');
+    });
+    document.getElementById('closeGamesBtn').addEventListener('click', () => {
+      gamesModal.classList.add('hidden');
+      gamesModal.classList.remove('flex');
+    });
+
+    document.querySelectorAll('.game-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.game-tab').forEach(t => {
+          t.classList.remove('bg-indigo-600', 'text-white');
+          t.classList.add('glass', 'text-zinc-300');
+        });
+        tab.classList.add('bg-indigo-600', 'text-white');
+        tab.classList.remove('glass', 'text-zinc-300');
+
+        ['tris', 'num', 'quiz'].forEach(g => {
+          document.getElementById('game-' + g).classList.toggle('hidden', tab.dataset.game !== g);
+        });
+      });
+    });
+
+    // Tris
+    let board = Array(9).fill('');
+    let trisOver = false;
+    const trisBoardEl = document.getElementById('trisBoard');
+    const trisStatus = document.getElementById('trisStatus');
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    function checkWin(b, p) {
+      return wins.some(w => w.every(i => b[i] === p));
+    }
+    function renderTris() {
+      trisBoardEl.innerHTML = '';
+      board.forEach((cell, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'h-16 rounded-2xl glass text-2xl font-bold flex items-center justify-center hover:bg-white/10';
+        btn.textContent = cell;
+        btn.style.color = cell === 'X' ? '#818cf8' : '#e879f9';
+        btn.addEventListener('click', () => playTris(i));
+        trisBoardEl.appendChild(btn);
+      });
+    }
+    function playTris(i) {
+      if (trisOver || board[i]) return;
+      board[i] = 'X';
+      if (checkWin(board, 'X')) { trisStatus.textContent = 'Hai vinto tu! 🎉'; trisOver = true; renderTris(); return; }
+      if (!board.includes('')) { trisStatus.textContent = 'Pareggio!'; trisOver = true; renderTris(); return; }
+      const empty = board.map((v, idx) => v === '' ? idx : -1).filter(v => v >= 0);
+      const aiMove = empty[Math.floor(Math.random() * empty.length)];
+      board[aiMove] = 'O';
+      if (checkWin(board, 'O')) { trisStatus.textContent = 'Ha vinto NovaMind AI! 🤖'; trisOver = true; }
+      else if (!board.includes('')) { trisStatus.textContent = 'Pareggio!'; trisOver = true; }
+      renderTris();
+    }
+    document.getElementById('trisReset').addEventListener('click', () => {
+      board = Array(9).fill('');
+      trisOver = false;
+      trisStatus.textContent = 'Tocca una casella per iniziare (tu sei X)';
+      renderTris();
+    });
+    renderTris();
+
+    // Indovina Numero
+    let secret = Math.floor(Math.random() * 50) + 1;
+    let tries = 0;
+    document.getElementById('numTryBtn').addEventListener('click', () => {
+      const val = parseInt(document.getElementById('numInput').value, 10);
+      const fb = document.getElementById('numFeedback');
+      if (isNaN(val) || val < 1 || val > 50) { fb.textContent = 'Inserisci un numero tra 1 e 50.'; return; }
+      tries++;
+      if (val === secret) fb.textContent = `Esatto! Era ${secret} (${tries} tentativi)! 🎉`;
+      else if (val < secret) fb.textContent = 'Troppo basso! Prova più alto ↑';
+      else fb.textContent = 'Troppo alto! Prova più basso ↓';
+    });
+    document.getElementById('numReset').addEventListener('click', () => {
+      secret = Math.floor(Math.random() * 50) + 1;
+      tries = 0;
+      document.getElementById('numInput').value = '';
+      document.getElementById('numFeedback').textContent = 'Nuovo numero scelto!';
+    });
+
+    // Quiz Lampo
+    const questions = [
+      { q: 'Quale pianeta è noto come il Pianeta Rosso?', a: ['Venere', 'Marte', 'Giove'], ok: 1 },
+      { q: 'Quanto fa 12 × 8?', a: ['86', '96', '106'], ok: 1 },
+      { q: 'Chi ha sviluppato HTML?', a: ['Tim Berners-Lee', 'Bill Gates', 'Linus Torvalds'], ok: 0 }
+    ];
+    let qIdx = 0;
+    let qScore = 0;
+    function renderQuiz() {
+      const item = questions[qIdx];
+      document.getElementById('quizQ').textContent = item.q;
+      const box = document.getElementById('quizOptions');
+      box.innerHTML = '';
+      item.a.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'w-full text-left px-4 py-2.5 rounded-xl glass text-sm hover:bg-white/10 transition';
+        b.textContent = opt;
+        b.addEventListener('click', () => {
+          if (idx === item.ok) { qScore++; b.style.borderColor = '#34d399'; }
+          else { b.style.borderColor = '#f87171'; }
+          document.getElementById('quizScore').textContent = `Punteggio: ${qScore}`;
+        });
+        box.appendChild(b);
+      });
+      document.getElementById('quizScore').textContent = `Punteggio: ${qScore}`;
+    }
+    document.getElementById('quizNext').addEventListener('click', () => {
+      qIdx = (qIdx + 1) % questions.length;
+      renderQuiz();
+    });
+    renderQuiz();
+  </script>
+</body>
+</html>
