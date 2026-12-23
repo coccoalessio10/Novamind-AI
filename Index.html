@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="it" class="dark">
+<html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NovaMind AI</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body {
       background: radial-gradient(circle at top, #1e1b4b, #09090b 65%);
@@ -13,12 +12,10 @@
       font-family: system-ui, -apple-system, sans-serif;
     }
     .glass {
-      background: rgba(24, 24, 27, 0.78);
+      background: rgba(24, 24, 27, 0.85);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-    .scrollbar-none::-webkit-scrollbar { display: none; }
-    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -26,8 +23,4 @@
   <!-- Header -->
   <header class="glass sticky top-0 z-20 px-4 py-3 flex items-center justify-between gap-2">
     <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0">
-        <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
-      </div>
-      <div class="min-w-0">
-        <h1
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500
